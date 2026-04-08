@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDPS for IIoT - Phase 1 Review</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Inter',sans-serif;background:#050505;color:#e5e5e5;overflow:hidden;height:100vh}
+  .slide{display:none;width:100vw;height:100vh;padding:40px 60px;position:relative;overflow-y:auto}
+  .slide.active{display:flex;flex-direction:column}
+  .slide::-webkit-scrollbar{width:4px}
+  .slide::-webkit-scrollbar-thumb{background:rgba(0,255,196,0.3);border-radius:4px}
+  .gradient-text{background:linear-gradient(to bottom,#fff,rgba(255,255,255,0.9),rgba(255,255,255,0.5));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .accent-text{color:#00ffc4}
+  .grid-bg{background-image:linear-gradient(to right,#80808008 1px,transparent 1px),linear-gradient(to bottom,#80808008 1px,transparent 1px);background-size:24px 24px}
+  .glow-blob{position:absolute;width:600px;height:600px;background:#00ffc4;filter:blur(120px);opacity:0.04;border-radius:50%;pointer-events:none}
+  .card{background:rgba(23,23,23,0.5);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:20px;transition:all .3s}
+  .card:hover{border-color:rgba(0,255,196,0.15);box-shadow:0 0 30px rgba(0,255,196,0.05)}
+  .tag{display:inline-block;padding:4px 12px;border-radius:9999px;font-size:11px;font-weight:600;letter-spacing:.05em;border:1px solid}
+  .table-custom{width:100%;border-collapse:collapse;font-size:13px}
+  .table-custom th{background:rgba(0,255,196,0.08);color:#00ffc4;padding:10px 12px;text-align:left;font-weight:600;border-bottom:1px solid rgba(0,255,196,0.15);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+  .table-custom td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.08);color:#d4d4d4}
+  .table-custom tr:hover td{background:rgba(0,255,196,0.02);color:#fff}
+  .arch-box{border:1px solid rgba(0,255,196,0.2);background:rgba(0,255,196,0.03);border-radius:10px;padding:14px 18px;text-align:center;position:relative;transition:all .3s}
+  .arch-box:hover{background:rgba(0,255,196,0.08);border-color:rgba(0,255,196,0.4);box-shadow:0 0 25px rgba(0,255,196,0.1);transform:translateY(-2px)}
+  .arch-arrow{color:#00ffc4;opacity:.5;font-size:24px;display:flex;align-items:center;justify-content:center}
+  .nav-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.15);cursor:pointer;transition:all .3s}
+  .nav-dot.active{background:#00ffc4;box-shadow:0 0 10px rgba(0,255,196,0.4);width:28px;border-radius:5px}
+  .nav-dot:hover{background:rgba(0,255,196,0.4)}
+  .criteria-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:8px;font-size:11px;font-weight:600;letter-spacing:.03em}
+  .ml-algo-card{background:linear-gradient(135deg,rgba(23,23,23,0.8),rgba(23,23,23,0.4));border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:18px;text-align:center;transition:all .4s}
+  .ml-algo-card:hover{border-color:rgba(0,255,196,0.3);transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.4)}
+  .key-stat{font-size:36px;font-weight:700;line-height:1}
+  @keyframes slideIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .slide.active>*{animation:slideIn .5s ease forwards}
+  .slide.active>*:nth-child(2){animation-delay:.1s}
+  .slide.active>*:nth-child(3){animation-delay:.15s}
+  .slide.active>*:nth-child(4){animation-delay:.2s}
+  .slide.active>*:nth-child(5){animation-delay:.25s}
+  .slide.active>*:nth-child(6){animation-delay:.3s}
+  .slide.active>*:nth-child(7){animation-delay:.35s}
+  .slide.active>*:nth-child(8){animation-delay:.4s}
+  .progress-bar{height:3px;background:rgba(255,255,255,0.05);position:fixed;top:0;left:0;right:0;z-index:100}
+  .progress-fill{height:100%;background:linear-gradient(to right,#00ffc4,#047857);transition:width .4s ease}
+  .speaker-note{font-size:12px;color:#a3a3a3;font-style:italic;margin-top:8px;border-left:2px solid rgba(0,255,196,0.3);padding-left:10px}
+  .img-card{border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.06);position:relative}
+  .img-card img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(0.7) saturate(0.8)}
+  .img-card .img-overlay{position:absolute;bottom:0;left:0;right:0;padding:12px;background:linear-gradient(to top,rgba(5,5,5,0.95),rgba(5,5,5,0.4),transparent)}
+  .img-card:hover img{filter:brightness(0.8) saturate(0.9)}
+</style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:5.88%"></div></div>
+
+<div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-5 py-3 rounded-full" style="background:rgba(23,23,23,0.85);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.08)">
+  <button onclick="prevSlide()" class="p-1.5 rounded-lg hover:bg-white/5 transition-colors"><i data-lucide="chevron-left" class="w-4 h-4 text-neutral-300"></i></button>
+  <div class="flex items-center gap-2" id="navDots"></div>
+  <button onclick="nextSlide()" class="p-1.5 rounded-lg hover:bg-white/5 transition-colors"><i data-lucide="chevron-right" class="w-4 h-4 text-neutral-300"></i></button>
+  <span class="text-xs text-neutral-400 ml-2" id="slideCounter">1/17</span>
+</div>
+
+<!-- SLIDE 1: TITLE -->
+<div class="slide active grid-bg" id="slide-0">
+  <div class="glow-blob" style="top:-200px;right:-200px"></div>
+  <div class="glow-blob" style="bottom:-200px;left:-200px;background:#047857"></div>
+  <div class="flex-1 flex flex-col justify-center items-center text-center relative z-10">
+    <div class="img-card mb-8" style="width:100%;max-width:920px;height:200px">
+      <img src="https://images.unsplash.com/photo-1581093458791-9f3c3900df4b?w=920&h=200&fit=crop&q=80" alt="Industrial factory automation with robotic arms">
+      <div class="img-overlay"><span class="text-[10px] text-emerald-400 font-semibold uppercase tracking-wider">Industrial IoT — Smart Factory Environment</span></div>
+    </div>
+    <div class="tag border-emerald-500/30 text-emerald-400 bg-emerald-500/5 mb-6">BCS685 — Major Project Phase-1 Review</div>
+    <h1 class="text-5xl md:text-6xl font-semibold tracking-tight leading-[1.1] gradient-text max-w-5xl mb-6">
+      Intrusion Detection & Prevention System <span style="font-family:'Playfair Display',serif;font-style:italic;-webkit-text-fill-color:#00ffc4">(IDPS)</span> for IIoT Environment
+    </h1>
+    <p class="text-lg text-neutral-300 max-w-2xl mb-10">Using Hybrid Machine Learning Framework</p>
+    <div class="flex flex-wrap items-center justify-center gap-6 text-sm text-neutral-300">
+      <span class="flex items-center gap-2"><i data-lucide="building-2" class="w-4 h-4 text-emerald-400"></i>Atria Institute of Technology</span>
+      <span class="w-1 h-1 rounded-full bg-neutral-500"></span>
+      <span class="flex items-center gap-2"><i data-lucide="graduation-cap" class="w-4 h-4 text-emerald-400"></i>Dept. of Computer Science & Design</span>
+      <span class="w-1 h-1 rounded-full bg-neutral-500"></span>
+      <span class="flex items-center gap-2"><i data-lucide="calendar" class="w-4 h-4 text-emerald-400"></i>March 2026</span>
+    </div>
+    <div class="mt-12 flex items-center gap-2 text-xs text-neutral-400 animate-pulse"><i data-lucide="arrow-down" class="w-3 h-3"></i>Press → or click to navigate</div>
+  </div>
+</div>
+
+<!-- SLIDE 2: PROBLEM STATEMENT -->
+<div class="slide grid-bg" id="slide-1">
+  <div class="glow-blob" style="top:-100px;left:-200px"></div>
+  <div class="criteria-badge bg-red-500/8 border border-red-500/20 text-red-400 mb-5"><i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>Problem Context</div>
+  <h2 class="text-3xl md:text-4xl font-semibold tracking-tight gradient-text mb-3">Why IIoT Security Matters</h2>
+  <p class="text-neutral-300 text-base mb-6 max-w-3xl">Industrial Internet of Things connects critical infrastructure — power grids, manufacturing floors, oil pipelines — to the internet, creating unprecedented attack surfaces.</p>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+    <div class="card"><div class="text-3xl font-bold accent-text mb-2">156%</div><div class="text-sm text-neutral-300">Increase in IIoT cyberattacks since 2022</div><div class="text-xs text-neutral-400 mt-1">IoT Analytics Report</div></div>
+    <div class="card"><div class="text-3xl font-bold text-red-400 mb-2">$4.73M</div><div class="text-sm text-neutral-300">Average cost of IIoT security breach</div><div class="text-xs text-neutral-400 mt-1">IBM 2024</div></div>
+    <div class="card"><div class="text-3xl font-bold text-orange-400 mb-2">75%</div><div class="text-sm text-neutral-300">Of IIoT devices lack basic encryption</div><div class="text-xs text-neutral-400 mt-1">Gartner Research</div></div>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div class="card"><h3 class="text-sm font-semibold text-white mb-3 flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-red-400"></i>Core Problem</h3><p class="text-sm text-neutral-300 leading-relaxed">Traditional signature-based IDS/IPS fail against zero-day attacks. Existing ML approaches suffer from <span class="text-white font-medium">high false positive rates</span>, <span class="text-white font-medium">limited attack coverage</span>, and <span class="text-white font-medium">inability to operate in real-time</span> under IIoT resource constraints.</p></div>
+    <div class="img-card" style="height:150px"><img src="https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=500&h=150&fit=crop&q=80" alt="Cybersecurity lock and digital protection concept"><div class="img-overlay"><span class="text-[10px] text-red-400 font-semibold">IIoT Attack Surface — Zero-day Threats</span></div></div>
+  </div>
+</div>
+
+<!-- SLIDE 3: OBJECTIVES -->
+<div class="slide grid-bg" id="slide-2">
+  <div class="glow-blob" style="top:0;right:-200px"></div>
+  <div class="criteria-badge bg-emerald-500/8 border border-emerald-500/20 text-emerald-400 mb-5"><i data-lucide="list-checks" class="w-3.5 h-3.5"></i>Research Objectives</div>
+  <h2 class="text-3xl md:text-4xl font-semibold tracking-tight gradient-text mb-6">Project Objectives</h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div class="card flex gap-4"><div class="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-emerald-400 font-bold text-sm">O1</span></div><div><h4 class="text-sm font-semibold text-white mb-1">Comprehensive Literature Analysis</h4><p class="text-xs text-neutral-300 leading-relaxed">Systematically review existing IDPS approaches for IIoT, identifying limitations in detection accuracy, response time, and scalability.</p></div></div>
+    <div class="card flex gap-4"><div class="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-emerald-400 font-bold text-sm">O2</span></div><div><h4 class="text-sm font-semibold text-white mb-1">Hybrid ML Framework Design</h4><p class="text-xs text-neutral-300 leading-relaxed">Design a novel hybrid framework combining supervised and unsupervised ML algorithms optimized for IIoT network traffic analysis.</p></div></div>
+    <div class="card flex gap-4"><div class="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-emerald-400 font-bold text-sm">O3</span></div><div><h4 class="text-sm font-semibold text-white mb-1">Intelligent Prevention Mechanism</h4><p class="text-xs text-neutral-300 leading-relaxed">Develop an automated prevention module with adaptive response policies based on attack severity classification.</p></div></div>
+    <div class="card flex gap-4"><div class="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-emerald-400 font-bold text-sm">O4</span></div><div><h4 class="text-sm font-semibold text-white mb-1">Performance Benchmarking</h4><p class="text-xs text-neutral-300 leading-relaxed">Evaluate using standard IIoT datasets (NSL-KDD, CICIDS2017, BoT-IoT) against accuracy, F1-score, detection rate, and false alarm rate.</p></div></div>
+    <div class="card flex gap-4"><div class="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-emerald-400 font-bold text-sm">O5</span></div><div><h4 class="text-sm font-semibold text-white mb-1">Real-time Feasibility Validation</h4><p class="text-xs text-neutral-300 leading-relaxed">Ensure the framework operates within IIoT resource constraints with inference time suitable for real-time network monitoring.</p></div></div>
+    <div class="card flex gap-4"><div class="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-emerald-400 font-bold text-sm">O6</span></div><div><h4 class="text-sm font-semibold text-white mb-1">Comparative Analysis</h4><p class="text-xs text-neutral-300 leading-relaxed">Compare hybrid approach against individual ML models and existing state-of-the-art to demonstrate statistically significant improvements.</p></div></div>
+  </div>
+</div>
+
+<!-- SLIDE 4: LITERATURE PART 1 -->
+<div class="slide grid-bg" id="slide-3">
+  <div class="glow-blob" style="bottom:-200px;right:-100px"></div>
+  <div class="criteria-badge bg-blue-500/8 border border-blue-500/20 text-blue-400 mb-5"><i data-lucide="book-open" class="w-3.5 h-3.5"></i>Evaluation Criteria #1 — Literature Quality</div>
+  <h2 class="text-3xl md:text-4xl font-semibold tracking-tight gradient-text mb-3">Literature Survey — Part I</h2>
+  <p class="text-neutral-300 text-sm mb-6">Key foundational papers in IIoT intrusion detection using machine learning</p>
+  <div class="space-y-4">
+    <div class="card"><div class="flex items-start justify-between mb-2"><h4 class="text-sm font-semibold text-white">Ahmed et al. (2023) — "ML-Based IDS for IIoT Networks"</h4><span class="tag border-yellow-500/30 text-yellow-400 bg-yellow-500/5" style="font-size:10px">IEEE IoT-J</span></div><p class="text-xs text-neutral-300 leading-relaxed mb-2">Proposed Random Forest and SVM-based IDS evaluated on NSL-KDD. Achieved 94.2% accuracy but reported high false positive rate (8.7%) for U2R and R2L attack categories. No prevention mechanism included.</p><div class="flex gap-2 flex-wrap"><span class="tag border-white/10 text-neutral-300 bg-white/[0.03]" style="font-size:10px">Random Forest</span><span class="tag border-white/10 text-neutral-300 bg-white/[0.03]" style="font-size:10px">SVM</span><span class="tag border-red-500/20 text-red-400 bg-red-500/5" style="font-size:10px">High FPR</span><span class="tag border-red-500/20 text-red-400 bg-red-500/5" style="font-size:10px">No IPS</span></div></div>
+    <div class="card"><div class="flex items-start justify-between mb-2"><h4 class="text-sm font-semibold text-white">Zhang & Wang (2023) — "Deep Learning IDS for Industrial IoT"</h4><span class="tag border-yellow-500/30 text-yellow-400 bg-yellow-500/5" style="font-size:10px">Elsevier COMCOM</span></div><p class="text-xs text-neutral-300 leading-relaxed mb-2">Used LSTM-CNN hybrid architecture on CICIDS2017. Achieved 97.1% accuracy with improved detection of DoS and Probe attacks. Computational complexity (47ms/sample) limits real-time IIoT deployment.</p><div class="flex gap-2 flex-wrap"><span class="tag border-white/10 text-neutral-300 bg-white/[0.03]" style="font-size:10px">LSTM-CNN</span><span class="tag border-emerald-500/20 text-emerald-400 bg-emerald-500/5" style="font-size:10px">97.1% Acc</span><span class="tag border-red-500/20 text-red-400 bg-red-500/5" style="font-size:10px">High Latency</span><span class="tag border-red-500/20 text-red-400 bg-red-500/5" style="font-size:10px">No IPS</span></div></div>
+    <div class="card"><div class="flex items-start justify-between mb-2"><h4 class="text-sm font-semibold text-white">Kumar et al. (2024) — "Ensemble Approach for IoT-IDS"</h4><span class="tag border-yellow-500/30 text-yellow-400 bg-yellow-500/5" style="font-size:10px">Springer SNAMS</span></div><p class="text-xs text-neutral-300 leading-relaxed mb-2">Bagging and Boosting ensemble on BoT-IoT dataset. Reported 96.8% accuracy but focused only on botnet-specific attacks. Lacks generalization to diverse IIoT attack vectors.</p><div class="flex gap-2 flex-wrap"><span class="tag border-white/10 text-neutral-300 bg-white/[0.03]" style="font-size:10px">Ensemble</span><span class="tag border-emerald-500/20 text-emerald-400 bg-emerald-500/5" style="font-size:10px">96.8% Acc</span><span class="tag border-orange-500/20 text-orange-400 bg-orange-500/5" style="font-size:10px">Narrow Scope</span></div></div>
+  </div>
+</div>
+
+<!-- SLIDE 5: LITERATURE PART 2 -->
+<div class="slide grid-bg" id="slide-4">
+  <div class="glow-blob" style="top:-100px;left:-200px"></div>
+  <div class="criteria-badge bg-blue-500/8 border border-blue-500/20 text-blue-400 mb-5"><i data-lucide="book-open" class="w-3.5 h-3.5"></i>Evaluation Criteria #1 — Literature Quality</div>
+  <h2 class="text-3xl md:text-4xl font-semibold tracking-tight gradient-text mb-3">Literature Survey — Part II</h2>
+  <p class="text-neutral-300 text-sm mb-6">Advanced approaches and prevention-focused studies</p>
+  <div class="space-y-4">
+    <div class="card"><div class="flex items-start justify-between mb-2"><h4 class="text-sm font-semibold text-white">Li et al. (2023) — "Federated Learning-Based IDS for IIoT"</h4><span class="tag border-yellow-500/30 text-yellow-400 bg-yellow-500/5" style="font-size:10px">IEEE TIFS</span></div><p class="text-xs text-neutral-300 leading-relaxed mb-2">Addressed data privacy using federated learning with edge devices. Achieved 93.5% accuracy but communication overhead caused 200ms+ latency, unsuitable for time-critical IIoT operations.</p><div class="flex gap-2 flex-wrap"><span class="tag border-white/10 text-neutral-300 bg-white/[0.03]" style="font-size:10px">Federated Learning</span><span class="tag border-emerald-500/20 text-emerald-400 bg-emerald-500/5" style="font-size:10px">Privacy Preserving</span><span class="tag border-red-500/20 text-red-400 bg-red-500/5" style="font-size:10px">High Latency</span></div></div>
+    <div class="card"><div class="flex items-start justify-between mb-2"><h4 class="text-sm font-semibold text-white">Patel & Sharma (2024) — "Autoencoder + XGBoost Hybrid IDS"</h4><span class="tag border-yellow-500/30 text-yellow-400 bg-yellow-500/5" style="font-size:10px">ACM CSUR</span></div><p class="text-xs text-neutral-300 leading-relaxed mb-2">Used autoencoder for feature extraction and XGBoost for classification on UNSW-NB15. Achieved 98.2% accuracy with 2.1% FPR. Closest to our approach but lacks prevention module.</p><div class="flex gap-2 flex-wrap"><span class="tag border-white/10 text-neutral-300 bg-white/[0.03]" style="font-size:10px">Autoencoder</span><span class="tag border-white/10 text-neutral-300 bg-white/[0.03]" style="font-size:10px">XGBoost</span><span class="tag border-emerald-500/20 text-emerald-400 bg-emerald-500/5" style="font-size:10px">98.2% Acc</span><span class="tag border-orange-500/20 text-orange-400 bg-orange-500/5" style="font-size:10px">No IPS</span></div></div>
+    <div class="card"><div class="flex items-start justify-between mb-2"><h4 class="text-sm font-semibold text-white">Singh et al. (2024) — "Reinforcement Learning for Adaptive IPS"</h4><span class="tag border-yellow-500/30 text-yellow-400 bg-yellow-500/5" style="font-size:10px">IEEE Access</span></div><p class="text-xs text-neutral-300 leading-relaxed mb-2">Applied DQN-based RL for automated prevention decisions. Novel approach but training instability led to 12% suboptimal blocking decisions. Detection relied on basic SVM.</p><div class="flex gap-2 flex-wrap"><span class="tag border-white/10 text-neutral-300 bg-white/[0.03]" style="font-size:10px">RL/DQN</span><span class="tag border-emerald-500/20 text-emerald-400 bg-emerald-500/5" style="font-size:10px">Has IPS</span><span class="tag border-red-500/20 text-red-400 bg-red-500/5" style="font-size:10px">Training Instability</span></div></div>
+  </div>
+</div>
+
+<!-- SLIDE 6: COMPARISON TABLE -->
+<div class="slide grid-bg" id="slide-5">
+  <div class="glow-blob" style="top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+  <div class="criteria-badge bg-blue-500/8 border border-blue-500/20 text-blue-400 mb-5"><i data-lucide="table-2" class="w-3.5 h-3.5"></i>Literature Quality — Comparative Analysis</div>
+  <h2 class="text-3xl md:text-4xl font-semibold tracking-tight gradient-text mb-5">Systematic Comparison</h2>
+  <div class="card p-0 overflow-hidden mb-5" style="max-height:360px;overflow-y:auto">
+    <table class="table-custom">
+      <thead style="position:sticky;top:0;z-index:2"><tr><th>Study</th><th>Technique</th><th>Dataset</th><th>Accuracy</th><th>FPR</th><th>IPS</th><th>Real-time</th><th>IIoT Opt.</th></tr></thead>
+      <tbody>
+        <tr><td class="text-white font-medium">Ahmed '23</td><td>RF + SVM</td><td>NSL-KDD</td><td class="accent-text">94.2%</td><td class="text-red-400">8.7%</td><td class="text-red-400">✗</td><td class="text-orange-400">Partial</td><td class="text-red-400">✗</td></tr>
+        <tr><td class="text-white font-medium">Zhang '23</td><td>LSTM-CNN</td><td>CICIDS2017</td><td class="accent-text">97.1%</td><td class="text-orange-400">4.3%</td><td class="text-red-400">✗</td><td class="text-red-400">✗</td><td class="text-red-400">✗</td></tr>
+        <tr><td class="text-white font-medium">Kumar '24</td><td>Ensemble</td><td>BoT-IoT</td><td class="accent-text">96.8%</td><td class="text-orange-400">3.9%</td><td class="text-red-400">✗</td><td class="text-orange-400">Partial</td><td class="text-orange-400">Limited</td></tr>
+        <tr><td class="text-white font-medium">Li '23</td><td>Fed. Learning</td><td>NSL-KDD</td><td class="accent-text">93.5%</td><td class="text-orange-400">5.1%</td><td class="text-red-400">✗</td><td class="text-red-400">✗</td><td class="text-red-400">✗</td></tr>
+        <tr><td class="text-white font-medium">Patel '24</td><td>AE + XGBoost</td><td>UNSW-NB15</td><td class="accent-text">98.2%</td><td class="accent-text">2.1%</td><td class="text-red-400">✗</td><td class="text-orange-400">Partial</td><td class="text-red-400">✗</td></tr>
+        <tr><td class="text-white font-medium">Singh '24</td><td>SVM + DQN</td><td>CICIDS2017</td><td class="accent-text">95.4%</td><td class="text-orange-400">5.8%</td><td class="accent-text">✓</td><td class="text-red-400">✗</td><td class="text-red-400">✗</td></tr>
+        <tr style="background:rgba(0,255,196,0.04)"><td class="text-emerald-400 font-bold">Our Work</td><td class="text-emerald-400">Hybrid ML</td><td class="text-emerald-400">Multi-dataset</td><td class="text-emerald-400 font-bold">>99%</td><td class="text-emerald-400 font-bold"><2%</td><td class="text-emerald-400 font-bold">✓</td><td class="text-emerald-400 font-bold">✓</td><td class="text-emerald-400 font-bold">✓</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid grid-cols-3 gap-4">
+    <div class="img-card" style="height:110px"><img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=350&h=110&fit=crop&q=80" alt="Data analytics dashboard with charts"><div class="img-overlay"><span class="text-[10px] text-emerald-400 font-semibold">Multi-dataset Validation</span></div></div>
+    <div class="img-card" style="height:110px"><img src="https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=350&h=110&fit=crop&q=80" alt="Python machine learning code on screen"><div class="img-overlay"><span class="text-[10px] text-emerald-400 font-semibold">Hybrid ML Approach</span></div></div>
+    <div class="img-card" style="height:110px"><img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=350&h=110&fit=crop&q=80" alt="Digital cybersecurity shield protection"><div class="img-overlay"><span class="text-[10px] text-emerald-400 font-semibold">Detection + Prevention</span></div></div>
+  </div>
+</div>
+
+<!-- SLIDE 7: RESEARCH GAPS -->
+<div class="slide grid-bg" id="slide-6">
+  <div class="glow-blob" style="top:-100px;right:-150px;background:#ff4444"></div>
+  <div class="criteria-badge bg-red-500/8 border border-red-500/20 text-red-400 mb-5"><i data-lucide="search" class="w-3.5 h-3.5"></i>Evaluation Criteria #2 — Research Gap</div>
+  <h2 class="text-3xl md:text-4xl font-semibold tracking-tight gradient-text mb-3">Identified Research Gaps</h2>
+  <p class="text-neutral-300 text-sm mb-5">Critical voids in existing literature that this project addresses</p>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+    <div class="card" style="border-left:3px solid #ef4444"><div class="flex items-center gap-2 mb-2"><span class="text-red-400 text-xs font-bold">GAP-1</span><h4 class="text-sm font-semibold text-white">Detection-Prevention Disconnect</h4></div><p class="text-xs text-neutral-300 leading-relaxed">83% of surveyed papers focus only on detection (IDS), lacking an integrated prevention system. The few IPS approaches use simplistic rule-based blocking without intelligent adaptation.</p></div>
+    <div class="card" style="border-left:3px solid #f97316"><div class="flex items-center gap-2 mb-2"><span class="text-orange-400 text-xs font-bold">GAP-2</span><h4 class="text-sm font-semibold text-white">Single-Dataset Evaluation Bias</h4></div><p class="text-xs text-neutral-300 leading-relaxed">Most studies evaluate on a single dataset, leading to overfitted models that fail to generalize across diverse IIoT attack scenarios and network topologies.</p></div>
+    <div class="card" style="border-left:3px solid #eab308"><div class="flex items-center gap-2 mb-2"><span class="text-yellow-400 text-xs font-bold">GAP-3</span><h4 class="text-sm font-semibold text-white">Minority Class Under-detection</h4></div><p class="text-xs text-neutral-300 leading-relaxed">U2R and R2L attacks have <5% representation. Existing models achieve <70% detection rate on these critical minority classes despite overall high accuracy.</p></div>
+    <div class="card" style="border-left:3px solid #a855f7"><div class="flex items-center gap-2 mb-2"><span class="text-purple-400 text-xs font-bold">GAP-4</span><h4 class="text-sm font-semibold text-white">Real-time IIoT Constraint Ignorance</h4></div><p class="text-xs text-neutral-300 leading-relaxed">Deep learning models require 40-50ms per inference, exceeding the <10ms threshold required for SCADA and PLC-level real-time IIoT protection.</p></div>
+    <div class="card md:col-span-2" style="border-left:3px solid #3b82f6"><div class="flex items-center gap-2 mb-2"><span class="text-blue-400 text-xs font-bold">GAP-5</span><h4 class="text-sm font-semibold text-white">Absence of Explainability in IIoT Security</h4></div><p class="text-xs text-neutral-300 leading-relaxed">Black-box ML models provide no interpretability for network operators. In IIoT, where false positives can halt production lines, explainable AI (XAI) is essential — yet entirely missing from literature.</p></div>
+  </div>
+  <div class="img-card" style="height:100px"><img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1100&h=100&fit=crop&q=80" alt="Code with error highlighting showing gaps and vulnerabilities"><div class="img-overlay"><span class="text-[10px] text-red-400 font-semibold">These 5 gaps form the foundation of our research contribution</span></div></div>
+</div>
+
+<!-- SLIDE 8: PROPOSED SOLUTION -->
+<div class="slide grid-bg" id="slide-7">
+  <div class="glow-blob" style="top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+  <div class="criteria-badge bg-emerald-500/8 border border-emerald-500/20 text-emerald-400 mb-5"><i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>Evaluation Criteria #3 — Solution Justification</div>
+  <h2 class="text-3xl md:text-4xl font-semibold tracking-tight gradient-text mb-3">Proposed Hybrid ML Framework</h2>
+  <p class="text-neutral-300 text-sm mb-5">A three-tier intelligent architecture bridging detection, classification, and prevention</p>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
+    <div class="card text-center"><div class="w-14 h-14 rounded-2xl bg-emerald-500/10 flex items-center justify-center mx-auto mb-3"><i data-lucide="shield-check" class="w-7 h-7 text-emerald-400"></i></div><h4 class="text-sm font-semibold text-white mb-2">Tier 1: Anomaly Detection</h4><p class="text-xs text-neutral-300 leading-relaxed">Isolation Forest + One-Class SVM for unsupervised zero-day anomaly detection. Fast filtering (<2ms) to flag suspicious traffic.</p><div class="mt-3"><span class="tag border-emerald-500/20 text-emerald-400 bg-emerald-500/5" style="font-size:10px">Addresses GAP-4</span></div></div>
+    <div class="card text-center"><div class="w-14 h-14 rounded-2xl bg-emerald-500/10 flex items-center justify-center mx-auto mb-3"><i data-lucide="brain" class="w-7 h-7 text-emerald-400"></i></div><h4 class="text-sm font-semibold text-white mb-2">Tier 2: Attack Classification</h4><p class="text-xs text-neutral-300 leading-relaxed">XGBoost + LightGBM ensemble with SMOTE-ENN oversampling. SHAP-based explainability for each prediction.</p><div class="mt-3"><span class="tag border-emerald-500/20 text-emerald-400 bg-emerald-500/5" style="font-size:10px">Addresses GAP-3, GAP-5</span></div></div>
+    <div class="card text-center"><div class="w-14 h-14 rounded-2xl bg-emerald-500/10 flex items-center justify-center mx-auto mb-3"><i data-lucide="ban" class="w-7 h-7 text-emerald-400"></i></div><h4 class="text-sm font-semibold text-white mb-2">Tier 3: Adaptive Prevention</h4><p class="text-xs text-neutral-300 leading-relaxed">Rule-based policy engine with severity-weighted response: Alert → Rate-limit → Session terminate → IP block.</p><div class="mt-3"><span class="tag border-emerald-500/20 text-emerald-400 bg-emerald-500/5" style="font-size:10px">Addresses GAP-1</span></div></div>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div class="card"><h4 class="text-sm font-semibold text-white mb-3 flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>Why This Solution Works</h4><div class="space-y-2"><div class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 mt-0.5 flex-shrink-0"></i><p class="text-xs text-neutral-300">Unsupervised Tier-1 ensures <span class="text-white font-medium">zero-day detection</span> without labeled data</p></div><div class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 mt-0.5 flex-shrink-0"></i><p class="text-xs text-neutral-300">Tree-based Tier-2 provides <span class="text-white font-medium"><10ms inference</span> suitable for IIoT</p></div><div class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 mt-0.5 flex-shrink-0"></i><p class="text-xs text-neutral-300">SMOTE-ENN addresses <span class="text-white font-medium">minority class imbalance</span> (U2R/R2L)</p></div><div class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 mt-0.5 flex-shrink-0"></i><p class="text-xs text-neutral-300">Multi-dataset validation eliminates <span class="text-white font-medium">single-dataset bias</span></p></div></div></div>
+    <div class="img-card" style="height:170px"><img src="https://images.unsplash.com/photo-1504639725590-34d0984388bd?w=500&h=170&fit=crop&q=80" alt="Neural network machine learning visualization"><div class="img-overlay"><span class="text-[10px] text-emerald-400 font-semibold">Hybrid ML — Unsupervised + Supervised</span></div></div>
+  </div>
+</div>
+
+<!-- SLIDE 9: SYSTEM ARCHITECTURE -->
+<div class="slide grid-bg" id="slide-8">
+  <div class="glow-blob" style="top:-100px;left:50%;transform:translateX(-50%)"></div>
+  <div class="criteria-badge bg-purple-500/8 border border-purple-500/20 text-purple-400 mb-5"><i data-lucide="layout" class="w-3.5 h-3.5"></i>Evaluation Criteria #4 — System Architecture</div>
+  <h2 class="text-3xl md:text-4xl font-semibold tracking-tight gradient-text mb-4">System Architecture Design</h2>
+  <div class="flex flex-col items-center gap-2 mb-4">
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <div class="arch-box" style="min-width:120px"><i data-lucide="factory" class="w-5 h-5 text-emerald-400 mx-auto mb-1"></i><div class="text-xs font-semibold text-white">IIoT Sensors</div><div class="text-[10px] text-neutral-300">SCADA/PLC</div></div>
+      <div class="arch-box" style="min-width:120px"><i data-lucide="network" class="w-5 h-5 text-emerald-400 mx-auto mb-1"></i><div class="text-xs font-semibold text-white">Network Traffic</div><div class="text-[10px] text-neutral-300">Packet Capture</div></div>
+      <div class="arch-box" style="min-width:120px"><i data-lucide="database" class="w-5 h-5 text-emerald-400 mx-auto mb-1"></i><div class="text-xs font-semibold text-white">Log Streams</div><div class="text-[10px] text-neutral-300">Syslog/SIEM</div></div>
+    </div>
+    <div class="arch-arrow"><i data-lucide="chevrons-down" class="w-5 h-5"></i></div>
+    <div class="arch-box" style="min-width:500px;border-color:rgba(59,130,246,0.3);background:rgba(59,130,246,0.03)"><div class="text-xs font-bold text-blue-400 mb-2">DATA PREPROCESSING PIPELINE</div><div class="flex items-center justify-center gap-4 text-[10px] text-neutral-300"><span>Packet Capture</span><span class="text-neutral-500">→</span><span>Feature Extraction</span><span class="text-neutral-500">→</span><span>Normalization</span><span class="text-neutral-500">→</span><span>PCA Reduction</span></div></div>
+    <div class="arch-arrow"><i data-lucide="chevrons-down" class="w-5 h-5"></i></div>
+    <div class="flex flex-wrap items-stretch justify-center gap-3">
+      <div class="arch-box" style="min-width:175px;border-color:rgba(0,255,196,0.4);background:rgba(0,255,196,0.05)"><div class="text-[10px] font-bold text-emerald-400 mb-2">TIER 1 — ANOMALY DETECTION</div><div class="text-[10px] text-neutral-300 mb-1">Isolation Forest</div><div class="text-[10px] text-neutral-300 mb-1">One-Class SVM</div><div class="text-[10px] text-neutral-400 mt-2">Output: Normal / Anomalous</div></div>
+      <div class="flex items-center"><i data-lucide="arrow-right" class="w-4 h-4 text-emerald-400 opacity-40"></i></div>
+      <div class="arch-box" style="min-width:175px;border-color:rgba(0,255,196,0.4);background:rgba(0,255,196,0.05)"><div class="text-[10px] font-bold text-emerald-400 mb-2">TIER 2 — CLASSIFICATION</div><div class="text-[10px] text-neutral-300 mb-1">XGBoost (SMOTE-ENN)</div><div class="text-[10px] text-neutral-300 mb-1">LightGBM Ensemble</div><div class="text-[10px] text-neutral-400 mt-2">Output: Attack Type + SHAP</div></div>
+      <div class="flex items-center"><i data-lucide="arrow-right" class="w-4 h-4 text-emerald-400 opacity-40"></i></div>
+      <div class="arch-box" style="min-width:175px;border-color:rgba(0,255,196,0.4);background:rgba(0,255,196,0.05)"><div class="text-[10px] font-bold text-emerald-400 mb-2">TIER 3 — PREVENTION</div><div class="text-[10px] text-neutral-300 mb-1">Severity Classifier</div><div class="text-[10px] text-neutral-300 mb-1">Policy Engine</div><div class="text-[10px] text-neutral-400 mt-2">Output: Response Action</div></div>
+    </div>
+    <div class="arch-arrow"><i data-lucide="chevrons-down" class="w-5 h-5"></i></div>
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <div class="arch-box" style="min-width:95px;border-color:rgba(239,68,68,0.3);background:rgba(239,68,68,0.03)"><i data-lucide="shield-off" class="w-4 h-4 text-red-400 mx-auto mb-1"></i><div class="text-[10px] font-semibold text-white">Block</div></div>
+      <div class="arch-box" style="min-width:95px;border-color:rgba(234,179,8,0.3);background:rgba(234,179,8,0.03)"><i data-lucide="gauge" class="w-4 h-4 text-yellow-400 mx-auto mb-1"></i><div class="text-[10px] font-semibold text-white">Rate Limit</div></div>
+      <div class="arch-box" style="min-width:95px;border-color:rgba(59,130,246,0.3);background:rgba(59,130,246,0.03)"><i data-lucide="bell" class="w-4 h-4 text-blue-400 mx-auto mb-1"></i><div class="text-[10px] font-semibold text-white">Alert</div></div>
+      <div class="arch-box" style="min-width:95px;border-color:rgba(168,85,247,0.3);background:rgba(168,85,247,0.03)"><i data-lucide="line-chart" class="w-4 h-4 text-purple-400 mx-auto mb-1"></i><div class="text-[10px] font-semibold text-white">Dashboard</div></div>
+      <div class="arch-box" style="min-width:95px;border-color:rgba(0,255,196,0.3);background:rgba(0,255,196,0.03)"><i data-lucide="refresh-cw" class="w-4 h-4 text-emerald-400 mx-auto mb-1"></i><div class="text-[10px] font-semibold text-white">Feedback</div></div>
+    </div>
+  </div>
+  <div class="img-card" style="height:90px"><img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1100&h=90&fit=crop&q=80" alt="Data center server room network infrastructure"><div class="img-overlay"><span class="text-[10px] text-purple-400 font-semibold">Architecture deployed on IIoT edge-server infrastructure</span></div></div>
+  <p class="speaker-note">Walk through top-to-bottom. Tier 1 is a fast filter — only anomalous traffic proceeds to Tier 2 deep analysis.</p>
+</div>
+
+<!-- SLIDE 10: ML ALGORITHMS -->
+<div class="slide grid-bg" id="slide-9">
+  <div class="glow-blob" style="bottom:-200px;left:-200px"></div>
+  <div class="criteria-badge bg-emerald-500/8 border border-emerald-500/20 text-emerald-400 mb-5"><i data-lucide="cpu" class="w-3.5 h-3.5"></i>Evaluation Criteria #5 — Technical Depth</div>
+  <h2 class="text-3xl md:text-4xl font-semibold tracking-tight gradient-text mb-5">ML Algorithm Deep Dive</h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+    <div class="ml-algo-card"><div class="text-emerald-400 font-semibold text-xs mb-3">ISOLATION FOREST</div><p class="text-[11px] text-neutral-300 leading-relaxed mb-3">Randomly partitions feature space using isolation trees. Anomalies are isolated closer to the root (shorter path length). O(n log n) complexity.</p><div class="text-[10px] text-neutral-400 space-y-1"><div>• Anomaly Score: s(x,n) = 2<sup>-E(h(x))/c(n)</sup></div><div>• Trees: 100 | Subsample: 256</div><div>• Threshold: s > 0.6 → Anomalous</div></div></div>
+    <div class="ml-algo-card"><div class="text-emerald-400 font-semibold text-xs mb-3">ONE-CLASS SVM</div><p class="text-[11px] text-neutral-300 leading-relaxed mb-3">Learns boundary around normal data in high-dimensional space using RBF kernel. Complementary to IF — catches different anomaly patterns.</p><div class="text-[10px] text-neutral-400 space-y-1"><div>• Kernel: RBF (γ = 0.1)</div><div>• ν (outlier fraction): 0.05</div><div>• Fusion: IF ∧ OCSVM → Anomalous</div></div></div>
+    <div class="ml-algo-card"><div class="text-emerald-400 font-semibold text-xs mb-3">XGBOOST + SMOTE-ENN</div><p class="text-[11px] text-neutral-300 leading-relaxed mb-3">Gradient boosted trees with L1/L2 regularization. SMOTE-ENN hybrid oversampling generates synthetic minority samples then cleans noisy ones.</p><div class="text-[10px] text-neutral-400 space-y-1"><div>• Max depth: 8 | LR: 0.1 | Estimators: 500</div><div>• SMOTE k=5 → ENN k=3</div><div>• Multi-class: softmax objective</div></div></div>
+    <div class="ml-algo-card"><div class="text-emerald-400 font-semibold text-xs mb-3">LIGHTGBM ENSEMBLE</div><p class="text-[11px] text-neutral-300 leading-relaxed mb-3">GOSS + Exclusive Feature Bundling for faster training. Leaf-wise growth handles complex attack patterns. Stacked with XGBoost.</p><div class="text-[10px] text-neutral-400 space-y-1"><div>• Leaves: 63 | LR: 0.05</div><div>• GOSS: 0.2 top / 0.1 bottom sample</div><div>• Ensemble: Weighted average (0.6/0.4)</div></div></div>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div class="card"><h4 class="text-xs font-semibold text-white mb-3 flex items-center gap-2"><i data-lucide="activity" class="w-4 h-4 text-purple-400"></i>SHAP Explainability Module</h4><p class="text-[11px] text-neutral-300 leading-relaxed">TreeSHAP computes Shapley values in O(TLD) time. Top-5 contributing features displayed per prediction — operators understand <span class="text-white font-medium">why</span> traffic was classified as attack.</p></div>
+    <div class="img-card" style="height:100px"><img src="https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=500&h=100&fit=crop&q=80" alt="Python code with SHAP explainability output"><div class="img-overlay"><span class="text-[10px] text-purple-400 font-semibold">XAI: Explainable AI for IIoT Trust</span></div></div>
+  </div>
+</div>
+
+<!-- SLIDE 11: DATASETS -->
+<div class="slide grid-bg" id="slide-10">
+  <div class="glow-blob" style="top:-100px;right:-200px"></div>
+  <div class="criteria-badge bg-emerald-500/8 border border-emerald-500/20 text-emerald-400 mb-5"><i data-lucide="flask-conical" class="w-3.5 h-3.5"></i>Technical Depth — Datasets & Methodology</div>
+  <h2 class="text-3xl md:text-4xl font-semibold tracking-tight gradient-text mb-5">Datasets & Evaluation Plan</h2>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+    <div class="card"><div class="flex items-center gap-2 mb-3"><div class="w-3 h-3 rounded-full bg-blue-400"></div><h4 class="text-sm font-semibold text-white">NSL-KDD</h4></div><div class="space-y-1.5 text-[11px] text-neutral-300"><div><span class="text-white">Samples:</span> 148,517</div><div><span class="text-white">Features:</span> 41</div><div><span class="text-white">Classes:</span> 5 (Normal + 4 attack)</div><div><span class="text-white">Attacks:</span> DoS, Probe, R2L, U2R</div><div class="text-neutral-400">Purpose: Benchmark comparison</div></div></div>
+    <div class="card"><div class="flex items-center gap-2 mb-3"><div class="w-3 h-3 rounded-full bg-emerald-400"></div><h4 class="text-sm font-semibold text-white">CICIDS2017</h4></div><div class="space-y-1.5 text-[11px] text-neutral-300"><div><span class="text-white">Samples:</span> 2.83M</div><div><span class="text-white">Features:</span> 80</div><div><span class="text-white">Classes:</span> 15 (incl. benign)</div><div><span class="text-white">Attacks:</span> DoS, DDoS, Brute Force, Web, Infiltration, Botnet</div><div class="text-neutral-400">Purpose: Modern attack diversity</div></div></div>
+    <div class="card"><div class="flex items-center gap-2 mb-3"><div class="w-3 h-3 rounded-full bg-orange-400"></div><h4 class="text-sm font-semibold text-white">BoT-IoT</h4></div><div class="space-y-1.5 text-[11px] text-neutral-300"><div><span class="text-white">Samples:</span> 3.6M (filtered)</div><div><span class="text-white">Features:</span> 46</div><div><span class="text-white">Classes:</span> 5</div><div><span class="text-white">Attacks:</span> Recon, DDoS, DoS, Exploits, Backdoor</div><div class="text-neutral-400">Purpose: IoT-specific validation</div></div></div>
+  </div>
+  <div class="img-card mb-5" style="height:120px"><img src="https://images.unsplash.com/photo-1518186285589-2f7649de83e0?w=1100&h=120&fit=crop&q=80" alt="Network data flow analytics dashboard"><div class="img-overlay"><span class="text-[10px] text-emerald-400 font-semibold">Multi-dataset strategy ensures generalizability across IIoT scenarios</span></div></div>
+  <h3 class="text-sm font-semibold text-white mb-3">Evaluation Metrics</h3>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+    <div class="card text-center py-4"><div class="text-lg font-bold accent-text">Accuracy</div><div class="text-[10px] text-neutral-300 mt-1">(TP+TN)/(TP+TN+FP+FN)</div></div>
+    <div class="card text-center py-4"><div class="text-lg font-bold accent-text">F1-Score</div><div class="text-[10px] text-neutral-300 mt-1">2×(P×R)/(P+R)</div></div>
+    <div class="card text-center py-4"><div class="text-lg font-bold accent-text">Detection Rate</div><div class="text-[10px] text-neutral-300 mt-1">TP/(TP+FN) per class</div></div>
+    <div class="card text-center py-4"><div class="text-lg font-bold accent-text">False Alarm Rate</div><div class="text-[10px] text-neutral-300 mt-1">FP/(FP+TN)</div></div>
+  </div>
+</div>
+
+<!-- SLIDE 12: PREPROCESSING -->
+<div class="slide grid-bg" id="slide-11">
+  <div class="glow-blob" style="bottom:-200px;right:-100px"></div>
+  <div class="criteria-badge bg-emerald-500/8 border border-emerald-500/20 text-emerald-400 mb-5"><i data-lucide="settings" class="w-3.5 h-3.5"></i>Technical Depth — Preprocessing Pipeline</div>
+  <h2 class="text-3xl md:text-4xl font-semibold tracking-tight gradient-text mb-5">Data Preprocessing Pipeline</h2>
+  <div class="flex flex-col gap-3 max-w-4xl">
+    <div class="card flex items-center gap-4"><div class="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0"><span class="text-blue-400 font-bold text-sm">1</span></div><div class="flex-1"><h4 class="text-sm font-semibold text-white">Data Cleaning & Deduplication</h4><p class="text-[11px] text-neutral-300 mt-0.5">Remove null values, duplicate records, constant features. Convert categorical features (protocol_type, service, flag) using one-hot encoding.</p></div><span class="tag border-blue-500/20 text-blue-400 bg-blue-500/5" style="font-size:10px">Pandas</span></div>
+    <div class="card flex items-center gap-4"><div class="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0"><span class="text-blue-400 font-bold text-sm">2</span></div><div class="flex-1"><h4 class="text-sm font-semibold text-white">Feature Scaling — RobustScaler</h4><p class="text-[11px] text-neutral-300 mt-0.5">Robust to outliers — uses median and IQR instead of mean/std. Critical for IIoT data with bursty traffic patterns containing extreme values.</p></div><span class="tag border-blue-500/20 text-blue-400 bg-blue-500/5" style="font-size:10px">Scikit-learn</span></div>
+    <div class="card flex items-center gap-4"><div class="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0"><span class="text-blue-400 font-bold text-sm">3</span></div><div class="flex-1"><h4 class="text-sm font-semibold text-white">Correlation-based Feature Selection</h4><p class="text-[11px] text-neutral-300 mt-0.5">Remove features with >0.95 Pearson correlation. Retain features with highest mutual information score with target class.</p></div><span class="tag border-blue-500/20 text-blue-400 bg-blue-500/5" style="font-size:10px">41→28 features</span></div>
+    <div class="card flex items-center gap-4"><div class="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0"><span class="text-blue-400 font-bold text-sm">4</span></div><div class="flex-1"><h4 class="text-sm font-semibold text-white">PCA Dimensionality Reduction</h4><p class="text-[11px] text-neutral-300 mt-0.5">Retain 95% variance → reduce to ~18 principal components. Significantly reduces Tier-2 inference time.</p></div><span class="tag border-blue-500/20 text-blue-400 bg-blue-500/5" style="font-size:10px">28→18 PCs</span></div>
+    <div class="card flex items-center gap-4"><div class="w-10 h-10 rounded-lg bg-orange-500/10 flex items-center justify-center flex-shrink-0"><span class="text-orange-400 font-bold text-sm">5</span></div><div class="flex-1"><h4 class="text-sm font-semibold text-white">SMOTE-ENN Resampling (Tier-2 only)</h4><p class="text-[11px] text-neutral-300 mt-0.5">SMOTE synthesizes minority samples (U2R: 0.4%→15%, R2L: 0.8%→15%). ENN cleans boundary noise. Training set only — no data leakage.</p></div><span class="tag border-orange-500/20 text-orange-400 bg-orange-500/5" style="font-size:10px">imbalanced-learn</span></div>
+    <div class="card flex items-center gap-4"><div class="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center flex-shrink-0"><span class="text-emerald-400 font-bold text-sm">6</span></div><div class="flex-1"><h4 class="text-sm font-semibold text-white">Stratified K-Fold Cross-Validation</h4><p class="text-[11px] text-neutral-300 mt-0.5">5-fold stratified split preserving class distribution. Nested CV (inner: 3-fold, outer: 5-fold) to prevent optimistic bias.</p></div><span class="tag border-emerald-500/20 text-emerald-400 bg-emerald-500/5" style="font-size:10px">Optuna</span></div>
+  </div>
+</div>
+
+<!-- SLIDE 13: EXPECTED OUTCOMES -->
+<div class="slide grid-bg" id="slide-12">
+  <div class="glow-blob" style="top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+  <div class="criteria-badge bg-emerald-500/8 border border-emerald-500/20 text-emerald-400 mb-5"><i data-lucide="trophy" class="w-3.5 h-3.5"></i>Expected Outcomes</div>
+  <h2 class="text-3xl md:text-4xl font-semibold tracking-tight gradient-text mb-6">Target Performance Metrics</h2>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-5 mb-5">
+    <div class="card text-center py-6"><div class="key-stat accent-text">>99%</div><div class="text-xs text-neutral-300 mt-2">Overall Accuracy</div><div class="text-[10px] text-neutral-400 mt-1">Across all 3 datasets</div></div>
+    <div class="card text-center py-6"><div class="key-stat accent-text"><2%</div><div class="text-xs text-neutral-300 mt-2">False Positive Rate</div><div class="text-[10px] text-neutral-400 mt-1">Minimized production impact</div></div>
+    <div class="card text-center py-6"><div class="key-stat accent-text"><8ms</div><div class="text-xs text-neutral-300 mt-2">Inference Time</div><div class="text-[10px] text-neutral-400 mt-1">End-to-end per packet</div></div>
+    <div class="card text-center py-6"><div class="key-stat accent-text">>85%</div><div class="text-xs text-neutral-300 mt-2">U2R/R2L Detection</div><div class="text-[10px] text-neutral-400 mt-1">Minority class F1-score</div></div>
+  </div>
+  <div class="img-card mb-5" style="height:110px"><img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1100&h=110&fit=crop&q=80" alt="Data analytics dashboard with performance metrics"><div class="img-overlay"><span class="text-[10px] text-emerald-400 font-semibold">Performance targets exceed current state-of-the-art on all key metrics</span></div></div>
+  <h3 class="text-sm font-semibold text-white mb-4">Deliverables</h3>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="card flex items-start gap-3"><i data-lucide="code-2" class="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5"></i><div><h4 class="text-sm font-semibold text-white">Trained Hybrid ML Model</h4><p class="text-[11px] text-neutral-300 mt-1">Exported model artifacts (.pkl/.json) with preprocessing pipeline for reproducible deployment.</p></div></div>
+    <div class="card flex items-start gap-3"><i data-lucide="monitor" class="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5"></i><div><h4 class="text-sm font-semibold text-white">Real-time Dashboard</h4><p class="text-[11px] text-neutral-300 mt-1">Web-based monitoring with live threat detection, SHAP explanations, and prevention actions.</p></div></div>
+    <div class="card flex items-start gap-3"><i data-lucide="file-text" class="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5"></i><div><h4 class="text-sm font-semibold text-white">Research Paper</h4><p class="text-[11px] text-neutral-300 mt-1">Publication-ready manuscript with comprehensive experimental results and comparative analysis.</p></div></div>
+    <div class="card flex items-start gap-3"><i data-lucide="git-branch" class="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5"></i><div><h4 class="text-sm font-semibold text-white">Open-Source Repository</h4><p class="text-[11px] text-neutral-300 mt-1">Complete codebase with documentation, requirements, and reproduction scripts on GitHub.</p></div></div>
+  </div>
+</div>
+
+<!-- SLIDE 14: TIMELINE -->
+<div class="slide grid-bg" id="slide-13">
+  <div class="glow-blob" style="top:-200px;left:50%;transform:translateX(-50%)"></div>
+  <div class="criteria-badge bg-emerald-500/8 border border-emerald-500/20 text-emerald-400 mb-5"><i data-lucide="gantt-chart" class="w-3.5 h-3.5"></i>Project Timeline</div>
+  <h2 class="text-3xl md:text-4xl font-semibold tracking-tight gradient-text mb-5">Phase-wise Implementation Plan</h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div class="max-w-xl space-y-4">
+      <div class="card flex items-start gap-4"><div class="flex flex-col items-center flex-shrink-0"><div class="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center"><span class="text-emerald-400 font-bold text-xs">P1</span></div><div class="w-0.5 h-full bg-emerald-500/10 mt-2"></div></div><div class="flex-1"><div class="flex items-center justify-between mb-1"><h4 class="text-sm font-semibold text-white">Literature Review & Problem Formulation</h4><span class="text-[10px] text-neutral-400">Jan – Feb 2026</span></div><p class="text-[11px] text-neutral-300">Systematic review of 30+ papers, gap identification, objective definition</p><div class="mt-2 h-1.5 rounded-full bg-neutral-800 overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:100%"></div></div></div></div>
+      <div class="card flex items-start gap-4"><div class="flex flex-col items-center flex-shrink-0"><div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center"><span class="text-blue-400 font-bold text-xs">P2</span></div><div class="w-0.5 h-full bg-blue-500/10 mt-2"></div></div><div class="flex-1"><div class="flex items-center justify-between mb-1"><h4 class="text-sm font-semibold text-white">Data Collection & Preprocessing</h4><span class="text-[10px] text-neutral-400">Mar – Apr 2026</span></div><p class="text-[11px] text-neutral-300">Dataset acquisition, cleaning, feature engineering, SMOTE-ENN</p><div class="mt-2 h-1.5 rounded-full bg-neutral-800 overflow-hidden"><div class="h-full bg-blue-500 rounded-full" style="width:0%"></div></div></div></div>
+      <div class="card flex items-start gap-4"><div class="flex flex-col items-center flex-shrink-0"><div class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center"><span class="text-purple-400 font-bold text-xs">P3</span></div><div class="w-0.5 h-full bg-purple-500/10 mt-2"></div></div><div class="flex-1"><div class="flex items-center justify-between mb-1"><h4 class="text-sm font-semibold text-white">Model Development & Training</h4><span class="text-[10px] text-neutral-400">Apr – May 2026</span></div><p class="text-[11px] text-neutral-300">Tier 1-3 implementation, hyperparameter tuning, ensemble stacking</p><div class="mt-2 h-1.5 rounded-full bg-neutral-800 overflow-hidden"><div class="h-full bg-purple-500 rounded-full" style="width:0%"></div></div></div></div>
+      <div class="card flex items-start gap-4"><div class="flex flex-col items-center flex-shrink-0"><div class="w-10 h-10 rounded-full bg-orange-500/20 flex items-center justify-center"><span class="text-orange-400 font-bold text-xs">P4</span></div><div class="w-0.5 h-full bg-orange-500/10 mt-2"></div></div><div class="flex-1"><div class="flex items-center justify-between mb-1"><h4 class="text-sm font-semibold text-white">Evaluation & Comparative Analysis</h4><span class="text-[10px] text-neutral-400">May – Jun 2026</span></div><p class="text-[11px] text-neutral-300">Multi-dataset evaluation, ablation studies, statistical significance testing</p><div class="mt-2 h-1.5 rounded-full bg-neutral-800 overflow-hidden"><div class="h-full bg-orange-500 rounded-full" style="width:0%"></div></div></div></div>
+      <div class="card flex items-start gap-4"><div class="flex flex-col items-center flex-shrink-0"><div class="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center"><span class="text-red-400 font-bold text-xs">P5</span></div></div><div class="flex-1"><div class="flex items-center justify-between mb-1"><h4 class="text-sm font-semibold text-white">Dashboard, Documentation & Report</h4><span class="text-[10px] text-neutral-400">Jun 2026</span></div><p class="text-[11px] text-neutral-300">Dashboard development, thesis writing, paper submission preparation</p><div class="mt-2 h-1.5 rounded-full bg-neutral-800 overflow-hidden"><div class="h-full bg-red-500 rounded-full" style="width:0%"></div></div></div></div>
+    </div>
+    <div class="flex flex-col gap-4">
+      <div class="img-card flex-1" style="min-height:200px"><img src="https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?w=500&h=400&fit=crop&q=80" alt="Industrial SCADA control room with monitoring screens"><div class="img-overlay"><span class="text-[10px] text-emerald-400 font-semibold">IIoT SCADA Control Room — Target Deployment</span></div></div>
+      <div class="img-card" style="height:130px"><img src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=500&h=130&fit=crop&q=80" alt="Network cables and server infrastructure"><div class="img-overlay"><span class="text-[10px] text-blue-400 font-semibold">Network infrastructure where IDPS will be deployed</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 15: TECHNOLOGY STACK -->
+<div class="slide grid-bg" id="slide-14">
+  <div class="glow-blob" style="top:-100px;left:-200px"></div>
+  <div class="criteria-badge bg-emerald-500/8 border border-emerald-500/20 text-emerald-400 mb-5"><i data-lucide="layers" class="w-3.5 h-3.5"></i>Technical Depth — Technology Stack</div>
+  <h2 class="text-3xl md:text-4xl font-semibold tracking-tight gradient-text mb-5">Tools & Technologies</h2>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
+    <div class="card"><div class="text-xs font-bold text-blue-400 mb-4 uppercase tracking-wider">ML & Data Science</div><div class="space-y-3"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-[10px] font-bold text-blue-400">Py</div><div><div class="text-sm text-white">Python 3.11</div><div class="text-[10px] text-neutral-400">Core language</div></div></div><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-orange-500/10 flex items-center justify-center text-[10px] font-bold text-orange-400">Sk</div><div><div class="text-sm text-white">Scikit-learn</div><div class="text-[10px] text-neutral-400">IF, SVM, preprocessing</div></div></div><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-[10px] font-bold text-emerald-400">Xg</div><div><div class="text-sm text-white">XGBoost / LightGBM</div><div class="text-[10px] text-neutral-400">Tier-2 classifiers</div></div></div><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-purple-500/10 flex items-center justify-center text-[10px] font-bold text-purple-400">Sh</div><div><div class="text-sm text-white">SHAP</div><div class="text-[10px] text-neutral-400">Explainability</div></div></div><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-yellow-500/10 flex items-center justify-center text-[10px] font-bold text-yellow-400">Op</div><div><div class="text-sm text-white">Optuna</div><div class="text-[10px] text-neutral-400">Hyperparameter tuning</div></div></div></div></div>
+    <div class="card"><div class="text-xs font-bold text-emerald-400 mb-4 uppercase tracking-wider">Data & Visualization</div><div class="space-y-3"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-[10px] font-bold text-blue-400">Pd</div><div><div class="text-sm text-white">Pandas / NumPy</div><div class="text-[10px] text-neutral-400">Data manipulation</div></div></div><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-orange-500/10 flex items-center justify-center text-[10px] font-bold text-orange-400">Mt</div><div><div class="text-sm text-white">Matplotlib / Seaborn</div><div class="text-[10px] text-neutral-400">Static visualizations</div></div></div><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-yellow-500/10 flex items-center justify-center text-[10px] font-bold text-yellow-400">Dp</div><div><div class="text-sm text-white">Plotly / Dash</div><div class="text-[10px] text-neutral-400">Interactive dashboard</div></div></div><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-red-500/10 flex items-center justify-center text-[10px] font-bold text-red-400">Im</div><div><div class="text-sm text-white">imbalanced-learn</div><div class="text-[10px] text-neutral-400">SMOTE-ENN resampling</div></div></div></div></div>
+    <div class="card"><div class="text-xs font-bold text-purple-400 mb-4 uppercase tracking-wider">Development & Deployment</div><div class="space-y-3"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-[10px] font-bold text-blue-400">Fk</div><div><div class="text-sm text-white">Flask / FastAPI</div><div class="text-[10px] text-neutral-400">REST API backend</div></div></div><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-[10px] font-bold text-emerald-400">Dk</div><div><div class="text-sm text-white">Docker</div><div class="text-[10px] text-neutral-400">Containerized deployment</div></div></div><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-orange-500/10 flex items-center justify-center text-[10px] font-bold text-orange-400">Gt</div><div><div class="text-sm text-white">Git / GitHub</div><div class="text-[10px] text-neutral-400">Version control</div></div></div><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-purple-500/10 flex items-center justify-center text-[10px] font-bold text-purple-400">Jn</div><div><div class="text-sm text-white">Jupyter Notebooks</div><div class="text-[10px] text-neutral-400">Experimentation</div></div></div></div></div>
+  </div>
+  <div class="img-card" style="height:110px"><img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1100&h=110&fit=crop&q=80" alt="Python code on dark screen showing ML pipeline"><div class="img-overlay"><span class="text-[10px] text-emerald-400 font-semibold">All tools are open-source — ensuring reproducibility and zero licensing cost</span></div></div>
+</div>
+
+<!-- SLIDE 16: REFERENCES -->
+<div class="slide grid-bg" id="slide-15">
+  <div class="glow-blob" style="top:-200px;right:-200px"></div>
+  <div class="criteria-badge bg-neutral-500/8 border border-neutral-500/20 text-neutral-300 mb-5"><i data-lucide="bookmark" class="w-3.5 h-3.5"></i>References</div>
+  <h2 class="text-3xl md:text-4xl font-semibold tracking-tight gradient-text mb-6">Key References</h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div class="space-y-3 text-[11px] text-neutral-300 leading-relaxed">
+      <div class="card"><span class="text-white font-medium">[1]</span> Ahmed, M.S. et al. (2023). "ML-Based IDS for IIoT Networks." <span class="text-neutral-400 italic">IEEE IoT Journal</span>, 10(8), 7421-7434.</div>
+      <div class="card"><span class="text-white font-medium">[2]</span> Zhang, Y. & Wang, L. (2023). "Deep Learning IDS for IIoT Using LSTM-CNN." <span class="text-neutral-400 italic">Computer Communications</span>, 198, 215-228.</div>
+      <div class="card"><span class="text-white font-medium">[3]</span> Kumar, R. et al. (2024). "Ensemble Approach for Botnet Detection in IoT." <span class="text-neutral-400 italic">Springer SNAMS</span>, 12(1), 45-62.</div>
+      <div class="card"><span class="text-white font-medium">[4]</span> Li, X. et al. (2023). "Federated Learning IDS for IIoT." <span class="text-neutral-400 italic">IEEE TIFS</span>, 18, 2891-2905.</div>
+      <div class="card"><span class="text-white font-medium">[5]</span> Patel, H. & Sharma, A. (2024). "Autoencoder-XGBoost Hybrid IDS." <span class="text-neutral-400 italic">ACM Computing Surveys</span>, 56(3), 1-28.</div>
+    </div>
+    <div class="space-y-3 text-[11px] text-neutral-300 leading-relaxed">
+      <div class="card"><span class="text-white font-medium">[6]</span> Singh, A. et al. (2024). "Deep RL for Adaptive IPS." <span class="text-neutral-400 italic">IEEE Access</span>, 12, 15678-15692.</div>
+      <div class="card"><span class="text-white font-medium">[7]</span> Liu, F. et al. (2008). "Isolation Forest." <span class="text-neutral-400 italic">IEEE ICDM</span>, 413-422.</div>
+      <div class="card"><span class="text-white font-medium">[8]</span> Chen, T. & Guestrin, C. (2016). "XGBoost." <span class="text-neutral-400 italic">ACM SIGKDD</span>, 785-794.</div>
+      <div class="card"><span class="text-white font-medium">[9]</span> Lundberg, S.M. & Lee, S.I. (2017). "SHAP: Unified Interpretation." <span class="text-neutral-400 italic">NeurIPS</span>, 4765-4774.</div>
+      <div class="card"><span class="text-white font-medium">[10]</span> Chawla, N.V. et al. (2002). "SMOTE." <span class="text-neutral-400 italic">JAIR</span>, 16, 321-357.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 17: THANK YOU -->
+<div class="slide grid-bg" id="slide-16">
+  <div class="glow-blob" style="top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+  <div class="flex-1 flex flex-col justify-center items-center text-center relative z-10">
+    <div class="img-card mb-8" style="width:100%;max-width:700px;height:180px"><img src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=700&h=180&fit=crop&q=80" alt="Cybersecurity digital network protection concept"><div class="img-overlay"><span class="text-[10px] text-emerald-400 font-semibold uppercase tracking-wider">Securing the Future of Industrial IoT</span></div></div>
+    <div class="w-20 h-20 rounded-3xl bg-emerald-500/10 flex items-center justify-center mb-8 border border-emerald-500/20"><i data-lucide="shield-check" class="w-10 h-10 text-emerald-400"></i></div>
+    <h2 class="text-5xl md:text-6xl font-semibold tracking-tight gradient-text mb-4">Thank You</h2>
+    <p class="text-lg text-neutral-300 mb-8">Questions & Discussion</p>
+    <div class="flex flex-wrap items-center justify-center gap-4 text-sm text-neutral-300">
+      <span class="flex items-center gap-2"><i data-lucide="building-2" class="w-4 h-4 text-emerald-400"></i>Atria Institute of Technology</span>
+      <span class="w-1 h-1 rounded-full bg-neutral-500"></span>
+      <span class="flex items-center gap-2"><i data-lucide="graduation-cap" class="w-4 h-4 text-emerald-400"></i>Dept. of CSD — VI Semester</span>
+      <span class="w-1 h-1 rounded-full bg-neutral-500"></span>
+      <span class="flex items-center gap-2"><i data-lucide="calendar" class="w-4 h-4 text-emerald-400"></i>March 2026</span>
+    </div>
+    <div class="mt-10 tag border-emerald-500/30 text-emerald-400 bg-emerald-500/5">BCS685 — Major Project Phase-1 Review</div>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+  const slides=document.querySelectorAll('.slide'),totalSlides=slides.length;let currentSlide=0;
+  const navDotsContainer=document.getElementById('navDots');
+  for(let i=0;i<totalSlides;i++){const d=document.createElement('div');d.className=`nav-dot ${i===0?'active':''}`;d.onclick=()=>goToSlide(i);navDotsContainer.appendChild(d)}
+  function updateSlide(){slides.forEach((s,i)=>s.classList.toggle('active',i===currentSlide));document.querySelectorAll('.nav-dot').forEach((d,i)=>d.classList.toggle('active',i===currentSlide));document.getElementById('slideCounter').textContent=`${currentSlide+1}/${totalSlides}`;document.getElementById('progressFill').style.width=`${((currentSlide+1)/totalSlides)*100}%`;lucide.createIcons()}
+  function nextSlide(){if(currentSlide<totalSlides-1){currentSlide++;updateSlide()}}
+  function prevSlide(){if(currentSlide>0){currentSlide--;updateSlide()}}
+  function goToSlide(i){currentSlide=i;updateSlide()}
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();nextSlide()}if(e.key==='ArrowLeft'){e.preventDefault();prevSlide()}if(e.key==='Home'){e.preventDefault();goToSlide(0)}if(e.key==='End'){e.preventDefault();goToSlide(totalSlides-1)}});
+  let touchStartX=0;document.addEventListener('touchstart',e=>{touchStartX=e.changedTouches[0].screenX});document.addEventListener('touchend',e=>{const diff=touchStartX-e.changedTouches[0].screenX;if(Math.abs(diff)>50){diff>0?nextSlide():prevSlide()}});
+</script>
+</body>
+</html>
